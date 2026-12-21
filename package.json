@@ -8,7 +8,8 @@
     "start": "node dist/index.js",
     "dev": "npm run build && npm start",
     "benchmark": "pnpm build && node dist/benchmark.js",
-    "benchmark:worker": "pnpm build && node dist/worker-benchmark.js"
+    "benchmark:worker": "pnpm build && node dist/worker-benchmark.js",
+    "benchmark:parallel": "pnpm build && node dist/parallel-benchmark.js"
   },
   "keywords": [],
   "author": "",
