@@ -1,4 +1,5 @@
 import { Worker } from "node:worker_threads";
+import { PrimeTaskResult } from "../types/prime.types.js";
 
 export function splitRange(start: number, end: number, workerCount: number) {
     const totalNumbers = end - start + 1;
@@ -21,24 +22,25 @@ export function splitRange(start: number, end: number, workerCount: number) {
     return ranges;
 }
 
+function runWorker(start: number, end: number): Promise<PrimeTaskResult> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(
+      new URL("../workers/prime.worker.js", import.meta.url)
+    );
 
-type PrimeResult = {
-    count: number,
-    executionTime: number;
-}
+    worker.once("message", async (result: PrimeTaskResult) => {
+      await worker.terminate();
+      resolve(result);
+    });
 
-function runWorker(start: number, end: number): Promise<PrimeResult> {
-    return new Promise((resolve, reject) => {
-        const worker = new Worker(new URL("../workers/prime.worker.js", import.meta.url));
+    worker.once("error", reject);
 
-        worker.once("message", (result: PrimeResult) => {
-            resolve(result);
-        });
-
-        worker.once("error", reject);
-
-        worker.postMessage({ start, end })
-    })
+    worker.postMessage({
+      taskId: 0,
+      start,
+      end
+    });
+  });
 }
 
 export async function calculatePrimesInParallel(start: number, end: number, workerCount: number) {
